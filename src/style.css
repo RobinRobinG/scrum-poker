@@ -16,6 +16,7 @@ button,input,select{font:inherit;color:inherit}
 :root[data-palette=plum]{--fa:#56285f;--fb:#431e4a;--red:#ff9f1c;--on:#1f1100}
 :root[data-palette=slate]{--fa:#363e4a;--fb:#2a313b;--red:#3fc1e8;--on:#041820}
 :root[data-palette=casino]{--fa:#7d1628;--fb:#61101f;--red:#e8c25a;--on:#221800}
+:root[data-palette=christmas]{--fa:#0f3b2a;--fb:#0a2c1f;--red:#c8102e;--on:#fff;--gold:#e8c25a}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* header */
@@ -115,3 +116,31 @@ h2{font-size:20px;margin:0}
 .palbox .big{width:34px;height:24px;border-radius:6px;flex:none;position:relative;border:0;box-shadow:none}
 .palbox .big::after{content:"";position:absolute;right:5px;top:5px;width:10px;height:14px;border-radius:2px;background:var(--c)}
 @media(max-width:600px){#palLabel{display:none}}
+
+/* Christmas: falling snow on the table, a string of lights, candy-cane card backs with gold edges.
+   Snow is five dot layers with unrelated tile sizes, so it never lines up into a grid. */
+[data-palette=christmas] #table,[data-palette=christmas] #lobby{
+  position:relative;
+  background:
+    radial-gradient(circle at 30% 40%,#ffffffd9 0 2px,transparent 2.6px) 0 0/131px 113px,
+    radial-gradient(circle at 70% 20%,#ffffffa6 0 1.5px,transparent 2px) 0 0/97px 89px,
+    radial-gradient(circle at 15% 80%,#ffffff80 0 1.2px,transparent 1.7px) 0 0/71px 79px,
+    radial-gradient(circle at 85% 65%,#ffffff59 0 1px,transparent 1.4px) 0 0/53px 61px,
+    radial-gradient(circle at 50% 10%,#ffffffbf 0 2.6px,transparent 3.3px) 0 0/211px 197px,
+    radial-gradient(120% 90% at 50% 0%,var(--felt),var(--felt2));
+  animation:snow 24s linear infinite}
+@keyframes snow{to{background-position:40px 452px,-30px 356px,20px 316px,-15px 244px,60px 394px,0 0}}
+[data-palette=christmas] #table::before{content:"";position:absolute;left:0;right:0;top:0;height:16px;pointer-events:none;
+  background:
+    radial-gradient(ellipse 4px 6px at 50% 9px,#ff4d5e 0 98%,transparent) 0 0/96px 16px,
+    radial-gradient(ellipse 4px 6px at 50% 9px,#ffd35c 0 98%,transparent) 24px 0/96px 16px,
+    radial-gradient(ellipse 4px 6px at 50% 9px,#5cd1ff 0 98%,transparent) 48px 0/96px 16px,
+    radial-gradient(ellipse 4px 6px at 50% 9px,#7dff8a 0 98%,transparent) 72px 0/96px 16px,
+    linear-gradient(#0a2219,#0a2219) 0 2px/100% 1.5px no-repeat;
+  animation:twinkle 2.4s steps(2) infinite}
+@keyframes twinkle{50%{filter:brightness(1.6) saturate(1.2)}}
+[data-palette=christmas] #table>.wrap{position:relative}
+[data-palette=christmas] .pc .bk{background:repeating-linear-gradient(45deg,#c8102e 0 7px,#fff 7px 14px);border-color:var(--gold)}
+[data-palette=christmas] .pip{box-shadow:4px 3px 0 -1px var(--gold)}
+[data-palette=christmas] .dr.best .bar i{background:repeating-linear-gradient(45deg,#c8102e 0 10px,#e2394f 10px 20px)}
+[data-palette=christmas] .tnum{color:var(--gold)}

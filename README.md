@@ -10,7 +10,7 @@ A live planning-poker table for pointing tickets as a team. Open the site, pick 
 - **Vote again**, **Clear table**, and **Save and next ticket**, which records the agreed estimate
 - A "Pointed in this room" list with total points, plus copying as tab-separated text (pastes into a spreadsheet or Jira) and clearing
 - Watch-only mode for people who don't vote, such as the PO or scrum master
-- Six color themes (Classic felt, Ocean, Midnight, Plum, Slate, Casino red), set by whoever created the room and shared with everyone at the table. New rooms start with the creator's last-used theme.
+- Six color themes (Classic felt, Ocean, Midnight, Plum, Slate, Casino red, Christmas), set by whoever created the room and shared with everyone at the table. New rooms start with the creator's last-used theme.
 - No accounts. Each browser gets a random id, stored in localStorage.
 
 ## How it works

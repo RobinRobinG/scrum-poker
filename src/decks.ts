@@ -21,6 +21,7 @@ export const PALETTES = [
   { id: "plum", name: "Plum", fa: "#56285f", acc: "#ff9f1c" },
   { id: "slate", name: "Slate", fa: "#363e4a", acc: "#3fc1e8" },
   { id: "casino", name: "Casino red", fa: "#7d1628", acc: "#e8c25a" },
+  { id: "christmas", name: "Christmas", fa: "#0f3b2a", acc: "#c8102e" },
 ] as const;
 export type PaletteId = (typeof PALETTES)[number]["id"];
 export const isPalette = (p: unknown): p is PaletteId => PALETTES.some((x) => x.id === p);
