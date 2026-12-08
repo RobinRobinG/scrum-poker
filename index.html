@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Scrum Poker</title>
 <meta name="description" content="Point tickets together: a live planning poker table for your team.">
+<script>try{var p=localStorage.getItem('sp-palette');if(p&&p!=='felt')document.documentElement.dataset.palette=p}catch(e){}</script>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&family=Young+Serif&display=swap" rel="stylesheet">
@@ -14,6 +15,10 @@
   <a class="brand" href="/"><span class="pip" aria-hidden="true"></span>Scrum Poker</a>
   <span class="chip hide" id="roomChip"><span class="lbl">Room</span> <b id="roomName"></b></span>
   <span class="chip" id="conn"><span class="dot" id="connDot"></span><span id="connText">Not in a room</span></span>
+  <div class="pal">
+    <button class="btn" id="palBtn" type="button" aria-haspopup="true" aria-expanded="false"><span class="sw" aria-hidden="true"></span><span id="palLabel">Colors</span></button>
+    <div class="palbox hide" id="palBox" role="radiogroup" aria-label="Color theme"></div>
+  </div>
   <button class="btn hide" id="inviteBtn" type="button">Copy invite link</button>
   <button class="btn hide" id="leaveBtn" type="button">Leave</button>
 </header>

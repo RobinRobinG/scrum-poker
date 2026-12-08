@@ -159,6 +159,42 @@ function start() {
   else showLobby(c);
 }
 
+/* ---------------- colour themes (saved per browser) ---------------- */
+const PALETTES = [
+  { id: "felt", name: "Classic felt", fa: "#1d5c46", acc: "#d62839" },
+  { id: "ocean", name: "Ocean", fa: "#0f5b70", acc: "#ff6b4a" },
+  { id: "midnight", name: "Midnight", fa: "#233061", acc: "#f2b705" },
+  { id: "plum", name: "Plum", fa: "#56285f", acc: "#ff9f1c" },
+  { id: "slate", name: "Slate", fa: "#363e4a", acc: "#3fc1e8" },
+  { id: "casino", name: "Casino red", fa: "#7d1628", acc: "#e8c25a" },
+];
+const palBox = $("palBox"), palBtn = $("palBtn");
+function setPalette(id: string) {
+  if (id === "felt") delete document.documentElement.dataset.palette;
+  else document.documentElement.dataset.palette = id;
+  store.set("sp-palette", id);
+  drawPalettes();
+}
+function drawPalettes() {
+  const cur = document.documentElement.dataset.palette || "felt";
+  palBox.innerHTML = PALETTES.map((p) =>
+    `<button type="button" role="radio" aria-checked="${p.id === cur}" data-p="${p.id}"><span class="big" style="background:${p.fa};--c:${p.acc}"></span>${esc(p.name)}</button>`).join("");
+}
+function togglePal(open: boolean) {
+  palBox.classList.toggle("hide", !open);
+  palBtn.setAttribute("aria-expanded", String(open));
+  if (open) palBox.querySelector<HTMLButtonElement>("[aria-checked=true]")?.focus();
+}
+palBtn.onclick = (e) => { e.stopPropagation(); togglePal(palBox.classList.contains("hide")); };
+palBox.addEventListener("click", (e) => {
+  e.stopPropagation();
+  const b = (e.target as HTMLElement).closest<HTMLButtonElement>("[data-p]");
+  if (b) setPalette(b.dataset.p!);
+});
+document.addEventListener("click", () => togglePal(false));
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !palBox.classList.contains("hide")) { togglePal(false); palBtn.focus(); } });
+drawPalettes();
+
 /* ---------------- table controls ---------------- */
 const deckSel = $<HTMLSelectElement>("deck");
 deckSel.innerHTML = Object.entries(DECKS).map(([k, d]) => `<option value="${k}">${esc(d.label)}</option>`).join("");
