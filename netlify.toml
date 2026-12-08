@@ -1,0 +1,15 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+# Room links like /r/brave-otter-42 load the single-page app.
+[[redirects]]
+  from = "/r/*"
+  to = "/index.html"
+  status = 200
+
+[dev]
+  framework = "#custom"
+  command = "npx vite --port 5173 --strictPort"
+  targetPort = 5173
+  port = 8888

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scrum Poker</title>
+<meta name="description" content="Point tickets together: a live planning poker table for your team.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&family=Young+Serif&display=swap" rel="stylesheet">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><span class="pip" aria-hidden="true"></span>Scrum Poker</a>
+  <span class="chip hide" id="roomChip"><span class="lbl">Room</span> <b id="roomName"></b></span>
+  <span class="chip" id="conn"><span class="dot" id="connDot"></span><span id="connText">Not in a room</span></span>
+  <button class="btn hide" id="inviteBtn" type="button">Copy invite link</button>
+  <button class="btn hide" id="leaveBtn" type="button">Leave</button>
+</header>
+
+<section id="lobby" class="band">
+  <form class="lob" id="joinForm">
+    <h1>Point tickets together</h1>
+    <p>Pick a room code and share the link with your team. Everyone who opens it sits at the same table, and the room stays there for next sprint.</p>
+    <label for="nameIn">Your name</label>
+    <input id="nameIn" maxlength="24" autocomplete="nickname">
+    <label for="codeIn">Room code</label>
+    <div class="row"><input id="codeIn" maxlength="40" autocapitalize="off" spellcheck="false"><button class="btn" type="button" id="newCode">New code</button></div>
+    <button class="btn pri go" type="submit">Join the table</button>
+    <p class="fine" id="joinErr" role="alert"></p>
+  </form>
+</section>
+
+<main id="game" class="hide">
+  <section id="table" class="band">
+    <div class="wrap">
+      <div class="tk">
+        <input id="ticket" maxlength="120" placeholder="Ticket being pointed, e.g. PAY-214 Refund flow" aria-label="Ticket being pointed">
+        <select id="deck" aria-label="Card deck"></select>
+      </div>
+      <div class="seats" id="seats"></div>
+      <p class="say" id="say"></p>
+      <div class="ctl">
+        <button class="btn pri" id="revealBtn" type="button">Reveal cards</button>
+        <button class="btn hide" id="revoteBtn" type="button">Vote again</button>
+        <button class="btn" id="clearBtn" type="button">Clear table</button>
+      </div>
+      <p class="watch" id="watch"></p>
+    </div>
+  </section>
+
+  <section id="hand" class="band">
+    <div class="wrap">
+      <div class="hh"><h2 id="handTitle">Your hand</h2><label class="sp"><input type="checkbox" id="watching">Watch only (don't vote)</label></div>
+      <div class="cards" id="cards" role="group" aria-label="Estimate cards"></div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap low">
+      <div class="res">
+        <h2>Results</h2>
+        <div id="results"></div>
+      </div>
+      <div class="hist">
+        <h2>Pointed in this room</h2>
+        <ol id="hist"></ol>
+        <div class="tot"><span id="total" class="muted"></span>
+          <span class="tb"><button class="btn" id="copyHist" type="button">Copy list</button><button class="btn" id="clearHist" type="button">Clear</button></span>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>
