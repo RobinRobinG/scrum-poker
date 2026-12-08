@@ -35,8 +35,10 @@
   <section id="table" class="band">
     <div class="wrap">
       <div class="tk">
-        <input id="ticket" maxlength="120" placeholder="Ticket being pointed, e.g. PAY-214 Refund flow" aria-label="Ticket being pointed">
+        <span class="tnum" id="tnum">Ticket 1</span>
+        <input id="ticket" maxlength="120" placeholder="Add a name (optional)" aria-label="Ticket name (optional)">
         <select id="deck" aria-label="Card deck"></select>
+        <button class="btn ghost" id="restartBtn" type="button">Restart count</button>
       </div>
       <div class="seats" id="seats"></div>
       <p class="say" id="say"></p>

@@ -6,7 +6,7 @@ import { DECKS, isDeck, ROOM_CODE, type DeckId, type HistoryItem, type RoomView 
  * One endpoint per room: GET polls the table, POST performs an action.
  *
  * Storage (Netlify Blobs, strong consistency):
- *   rooms/<code>/state      shared table state (ticket, deck, round, reveal, history)
+ *   rooms/<code>/state      shared table state (ticket number and name, deck, round, reveal, history)
  *   rooms/<code>/p/<pid>    one key per participant (name, vote, last seen)
  *
  * Each participant only ever writes their own key, so two people voting at the
@@ -14,7 +14,7 @@ import { DECKS, isDeck, ROOM_CODE, type DeckId, type HistoryItem, type RoomView 
  * browsers once the round is revealed.
  */
 
-interface State { roundId: string; ticket: string; revealed: boolean; deck: DeckId; history: HistoryItem[]; updated: number }
+interface State { roundId: string; num: number; ticket: string; revealed: boolean; deck: DeckId; history: HistoryItem[]; updated: number }
 interface Participant { name: string; watching: boolean; vote: string | null; roundId: string; seen: number }
 
 const ONLINE_MS = 60_000;          // drop from the table after a minute without a poll
@@ -25,7 +25,7 @@ const HEARTBEAT_MS = 20_000;
 const store = () => getStore({ name: "scrum-poker", consistency: "strong" });
 const newId = () => crypto.randomUUID().replace(/-/g, "").slice(0, 12);
 const freshState = (deck: DeckId = "fib"): State =>
-  ({ roundId: newId(), ticket: "", revealed: false, deck, history: [], updated: Date.now() });
+  ({ roundId: newId(), num: 1, ticket: "", revealed: false, deck, history: [], updated: Date.now() });
 
 const clip = (v: unknown, n: number) => (typeof v === "string" ? v.replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, n) : "");
 const validPid = (v: unknown): v is string => typeof v === "string" && /^[a-zA-Z0-9-]{16,64}$/.test(v);
@@ -38,8 +38,9 @@ async function publicId(pid: string) {
 async function loadState(code: string): Promise<State> {
   const s = (await store().get(`rooms/${code}/state`, { type: "json" })) as State | null;
   if (!s || Date.now() - (s.updated ?? 0) > EXPIRE_MS) return freshState();
-  return s;
+  return { ...s, num: Number.isInteger(s.num) && s.num > 0 ? s.num : 1 };
 }
+const ticketLabel = (s: State) => (s.ticket ? `Ticket ${s.num} · ${s.ticket}` : `Ticket ${s.num}`);
 const saveState = (code: string, s: State) => store().setJSON(`rooms/${code}/state`, { ...s, updated: Date.now() });
 
 async function loadPeople(code: string) {
@@ -77,7 +78,7 @@ async function view(code: string, pid: string, state: State, me: Participant | n
   }
   const myVote = me && me.roundId === state.roundId ? me.vote : null;
   return {
-    code, roundId: state.roundId, ticket: state.ticket, revealed: state.revealed, deck: state.deck,
+    code, roundId: state.roundId, num: state.num, ticket: state.ticket, revealed: state.revealed, deck: state.deck,
     history: state.history, players,
     you: { vote: myVote, watching: me?.watching ?? false, name: me?.name ?? "" },
   };
@@ -174,10 +175,13 @@ export default async (req: Request) => {
     case "save": {
       const e = body.estimate;
       if (typeof e !== "string" || !DECKS[state.deck].cards.includes(e)) return bad("Pick an estimate from the deck.");
-      const history = [...state.history, { k: state.ticket || "Untitled ticket", e }].slice(-100);
-      newRound({ ticket: "", history });
+      const history = [...state.history, { k: ticketLabel(state), e }].slice(-100);
+      newRound({ ticket: "", history, num: state.num + 1 });
       break;
     }
+    case "restartCount":
+      newRound({ ticket: "", num: 1 });
+      break;
     case "clearHistory":
       state.history = [];
       break;

@@ -33,8 +33,10 @@ button,input,select{font:inherit;color:inherit}
 /* felt table */
 #table{background:radial-gradient(120% 90% at 50% 0%,var(--felt),var(--felt2));color:#fff}
 .tk{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.tk input{flex:1 1 320px;min-height:56px;font:400 clamp(22px,3vw,32px)/1.1 'Young Serif',serif;background:transparent;border:0;border-bottom:2px solid #ffffff40;color:#fff;padding:4px 2px}
-.tk input::placeholder{color:#ffffff80}
+.tnum{font:400 clamp(22px,3vw,32px)/1.1 'Young Serif',serif;white-space:nowrap;color:#fff}
+.tk .ghost{background:#ffffff14;border-color:#ffffff50;color:#fff}
+.tk input{flex:1 1 240px;min-height:56px;font:400 clamp(22px,3vw,32px)/1.1 'Young Serif',serif;background:transparent;border:0;border-bottom:2px solid #ffffff40;color:#fff;padding:4px 2px}
+.tk input::placeholder{color:#ffffff70;font-style:italic}
 .tk select{min-height:44px;border-radius:10px;border:1px solid #ffffff50;background:#ffffff14;color:#fff;padding:0 10px}
 .tk select option{color:#13201b}
 .seats{display:flex;flex-wrap:wrap;gap:clamp(14px,2.4vw,28px);justify-content:center;padding:clamp(24px,4vw,48px) 0 18px;min-height:220px}

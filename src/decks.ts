@@ -21,6 +21,8 @@ export interface HistoryItem { k: string; e: string }
 export interface RoomView {
   code: string;
   roundId: string;
+  /** Ticket number: starts at 1, goes up with each saved estimate. */
+  num: number;
   ticket: string;
   revealed: boolean;
   deck: DeckId;

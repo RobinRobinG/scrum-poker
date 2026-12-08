@@ -165,11 +165,14 @@ deckSel.innerHTML = Object.entries(DECKS).map(([k, d]) => `<option value="${k}">
 deckSel.onchange = () => { store.set("sp-deck", deckSel.value); act({ action: "deck", deck: deckSel.value as DeckId }); };
 
 let tkTimer = 0;
+let tkPending = false; // a typed name not yet sent: don't overwrite it
 $("ticket").addEventListener("input", () => {
   clearTimeout(tkTimer);
+  tkPending = true;
   lastAction = Date.now();
-  tkTimer = window.setTimeout(() => act({ action: "ticket", ticket: $<HTMLInputElement>("ticket").value }), 400);
+  tkTimer = window.setTimeout(() => { tkPending = false; act({ action: "ticket", ticket: $<HTMLInputElement>("ticket").value }); }, 400);
 });
+$("restartBtn").onclick = () => { act({ action: "restartCount" }).then(() => toast("Count restarted at Ticket 1")); };
 $("revealBtn").onclick = () => act({ action: "reveal" });
 $("revoteBtn").onclick = () => act({ action: "revote" });
 $("clearBtn").onclick = () => act({ action: "clear" });
@@ -211,8 +214,10 @@ function render() {
   const r = room;
   const deck = DECKS[r?.deck ?? "fib"].cards;
   const ticket = $<HTMLInputElement>("ticket");
-  if (r && document.activeElement !== ticket && Date.now() - lastAction > 500) ticket.value = r.ticket;
+  if (r && !tkPending && (document.activeElement !== ticket || ticket.value === "")) ticket.value = r.ticket;
   if (r) deckSel.value = r.deck;
+  $("tnum").textContent = `Ticket ${r?.num ?? 1}`;
+  $<HTMLButtonElement>("restartBtn").disabled = !r || r.num <= 1;
   if (r && estimateRound !== r.roundId) { estimate = null; estimateRound = r.roundId; }
 
   const players = r?.players ?? [];
@@ -297,7 +302,7 @@ function renderResults(r: RoomView | null, deck: string[]) {
     }).join("") || '<p class="muted">Nobody voted this round.</p>'}</div>
     ${spread >= 3 ? '<p class="warn">Wide spread. Ask the lowest and highest voters to explain their thinking, then vote again.</p>' : ""}
     <div class="fin">
-      <p>Estimate to record${r.ticket ? ` for “${esc(r.ticket)}”` : ""}</p>
+      <p>Estimate to record for Ticket ${r.num}${r.ticket ? ` · ${esc(r.ticket)}` : ""}</p>
       <div class="picks">${deck.filter((v) => v !== "☕").map((v) => `<button type="button" class="pk${estimate === v ? " on" : ""}" data-v="${esc(v)}" aria-pressed="${estimate === v}">${esc(v)}</button>`).join("")}</div>
       <button class="btn pri" id="saveNext" type="button" ${estimate ? "" : "disabled"}>Save and next ticket</button>
     </div>`;
