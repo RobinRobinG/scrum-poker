@@ -1,5 +1,5 @@
 import "./style.css";
-import { DECKS, cardNumber, ROOM_CODE, type DeckId, type RoomView } from "./decks";
+import { DECKS, PALETTES, cardNumber, ROOM_CODE, type DeckId, type RoomView } from "./decks";
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const esc = (s: unknown) =>
@@ -106,6 +106,7 @@ function showLobby(prefill = "") {
   $<HTMLInputElement>("nameIn").value = store.get("sp-name") || "";
   $<HTMLInputElement>("codeIn").value = prefill || randomCode();
   setConn("off");
+  applyPalette(myPalette());
   document.title = "Scrum Poker";
 }
 
@@ -118,7 +119,7 @@ async function enter(c: string, name: string) {
   setConn("wait");
   render();
   try {
-    room = await api({ action: "join", name });
+    room = await api({ action: "join", name, palette: myPalette() });
     render();
     poll();
   } catch (e) {
@@ -159,41 +160,46 @@ function start() {
   else showLobby(c);
 }
 
-/* ---------------- colour themes (saved per browser) ---------------- */
-const PALETTES = [
-  { id: "felt", name: "Classic felt", fa: "#1d5c46", acc: "#d62839" },
-  { id: "ocean", name: "Ocean", fa: "#0f5b70", acc: "#ff6b4a" },
-  { id: "midnight", name: "Midnight", fa: "#233061", acc: "#f2b705" },
-  { id: "plum", name: "Plum", fa: "#56285f", acc: "#ff9f1c" },
-  { id: "slate", name: "Slate", fa: "#363e4a", acc: "#3fc1e8" },
-  { id: "casino", name: "Casino red", fa: "#7d1628", acc: "#e8c25a" },
-];
+/* ---------------- colour themes ----------------
+   A room's theme belongs to the room and is set by its creator. Outside a room
+   (the lobby) we show your own last-used theme, which new rooms you create start with. */
 const palBox = $("palBox"), palBtn = $("palBtn");
-function setPalette(id: string) {
+const myPalette = () => store.get("sp-palette") || "felt";
+function applyPalette(id: string) {
   if (id === "felt") delete document.documentElement.dataset.palette;
   else document.documentElement.dataset.palette = id;
+}
+function choosePalette(id: string) {
   store.set("sp-palette", id);
+  applyPalette(id);
+  if (code && room) {
+    room = { ...room, palette: id as RoomView["palette"] };
+    act({ action: "palette", palette: id });
+  }
   drawPalettes();
 }
 function drawPalettes() {
-  const cur = document.documentElement.dataset.palette || "felt";
-  palBox.innerHTML = PALETTES.map((p) =>
-    `<button type="button" role="radio" aria-checked="${p.id === cur}" data-p="${p.id}"><span class="big" style="background:${p.fa};--c:${p.acc}"></span>${esc(p.name)}</button>`).join("");
+  const cur = code && room ? room.palette : myPalette();
+  const locked = !!(code && room && !room.canTheme);
+  palBox.innerHTML =
+    (code ? `<p class="palnote">${locked ? "The room's creator picks the colors for everyone." : "Colors apply to everyone in this room."}</p>` : "") +
+    PALETTES.map((p) =>
+      `<button type="button" role="radio" aria-checked="${p.id === cur}" data-p="${p.id}" ${locked ? "disabled" : ""}><span class="big" style="background:${p.fa};--c:${p.acc}"></span>${esc(p.name)}</button>`).join("");
 }
 function togglePal(open: boolean) {
+  if (open) drawPalettes();
   palBox.classList.toggle("hide", !open);
   palBtn.setAttribute("aria-expanded", String(open));
-  if (open) palBox.querySelector<HTMLButtonElement>("[aria-checked=true]")?.focus();
+  if (open) palBox.querySelector<HTMLButtonElement>("[aria-checked=true]:not(:disabled)")?.focus();
 }
 palBtn.onclick = (e) => { e.stopPropagation(); togglePal(palBox.classList.contains("hide")); };
 palBox.addEventListener("click", (e) => {
   e.stopPropagation();
   const b = (e.target as HTMLElement).closest<HTMLButtonElement>("[data-p]");
-  if (b) setPalette(b.dataset.p!);
+  if (b && !b.disabled) choosePalette(b.dataset.p!);
 });
 document.addEventListener("click", () => togglePal(false));
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !palBox.classList.contains("hide")) { togglePal(false); palBtn.focus(); } });
-drawPalettes();
 
 /* ---------------- table controls ---------------- */
 const deckSel = $<HTMLSelectElement>("deck");
@@ -251,7 +257,8 @@ function render() {
   const deck = DECKS[r?.deck ?? "fib"].cards;
   const ticket = $<HTMLInputElement>("ticket");
   if (r && !tkPending && (document.activeElement !== ticket || ticket.value === "")) ticket.value = r.ticket;
-  if (r) deckSel.value = r.deck;
+  if (r) { deckSel.value = r.deck; applyPalette(r.palette); }
+  if (r && !palBox.classList.contains("hide")) drawPalettes();
   $("tnum").textContent = `Ticket ${r?.num ?? 1}`;
   $<HTMLButtonElement>("restartBtn").disabled = !r || r.num <= 1;
   if (r && estimateRound !== r.roundId) { estimate = null; estimateRound = r.roundId; }

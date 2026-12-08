@@ -1,6 +1,6 @@
 import type { Config } from "@netlify/functions";
 import { getStore } from "@netlify/blobs";
-import { DECKS, isDeck, ROOM_CODE, type DeckId, type HistoryItem, type RoomView } from "../../src/decks.ts";
+import { DECKS, isDeck, isPalette, ROOM_CODE, type DeckId, type PaletteId, type HistoryItem, type RoomView } from "../../src/decks.ts";
 
 /*
  * One endpoint per room: GET polls the table, POST performs an action.
@@ -14,7 +14,8 @@ import { DECKS, isDeck, ROOM_CODE, type DeckId, type HistoryItem, type RoomView 
  * browsers once the round is revealed.
  */
 
-interface State { roundId: string; num: number; ticket: string; revealed: boolean; deck: DeckId; history: HistoryItem[]; updated: number }
+interface State { roundId: string; num: number; ticket: string; revealed: boolean; deck: DeckId; history: HistoryItem[]; updated: number;
+  palette: PaletteId; /** participant id of the room's creator; never sent to browsers */ owner: string }
 interface Participant { name: string; watching: boolean; vote: string | null; roundId: string; seen: number }
 
 const ONLINE_MS = 60_000;          // drop from the table after a minute without a poll
@@ -25,7 +26,7 @@ const HEARTBEAT_MS = 20_000;
 const store = () => getStore({ name: "scrum-poker", consistency: "strong" });
 const newId = () => crypto.randomUUID().replace(/-/g, "").slice(0, 12);
 const freshState = (deck: DeckId = "fib"): State =>
-  ({ roundId: newId(), num: 1, ticket: "", revealed: false, deck, history: [], updated: Date.now() });
+  ({ roundId: newId(), num: 1, ticket: "", revealed: false, deck, history: [], updated: Date.now(), palette: "felt", owner: "" });
 
 const clip = (v: unknown, n: number) => (typeof v === "string" ? v.replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, n) : "");
 const validPid = (v: unknown): v is string => typeof v === "string" && /^[a-zA-Z0-9-]{16,64}$/.test(v);
@@ -38,7 +39,7 @@ async function publicId(pid: string) {
 async function loadState(code: string): Promise<State> {
   const s = (await store().get(`rooms/${code}/state`, { type: "json" })) as State | null;
   if (!s || Date.now() - (s.updated ?? 0) > EXPIRE_MS) return freshState();
-  return { ...s, num: Number.isInteger(s.num) && s.num > 0 ? s.num : 1 };
+  return { ...s, num: Number.isInteger(s.num) && s.num > 0 ? s.num : 1, palette: isPalette(s.palette) ? s.palette : "felt", owner: typeof s.owner === "string" ? s.owner : "" };
 }
 const ticketLabel = (s: State) => (s.ticket ? `Ticket ${s.num} · ${s.ticket}` : `Ticket ${s.num}`);
 const saveState = (code: string, s: State) => store().setJSON(`rooms/${code}/state`, { ...s, updated: Date.now() });
@@ -76,10 +77,12 @@ async function view(code: string, pid: string, state: State, me: Participant | n
       me: isMe,
     });
   }
+  // The creator sets the theme. If their seat is gone (no visit for a week), anyone may take over.
+  const canTheme = !state.owner || state.owner === pid || !people.some((x) => x.pid === state.owner);
   const myVote = me && me.roundId === state.roundId ? me.vote : null;
   return {
     code, roundId: state.roundId, num: state.num, ticket: state.ticket, revealed: state.revealed, deck: state.deck,
-    history: state.history, players,
+    palette: state.palette, canTheme, history: state.history, players,
     you: { vote: myVote, watching: me?.watching ?? false, name: me?.name ?? "" },
   };
 }
@@ -128,7 +131,12 @@ export default async (req: Request) => {
     if (!name) return bad("Add a name so the team knows whose card is whose.");
     me = { name, watching: me?.watching ?? false, vote: me?.vote ?? null, roundId: me?.roundId ?? "", seen: Date.now() };
     await st.setJSON(key, me);
-    if (!(await st.getMetadata(`rooms/${code}/state`))) await saveState(code, state);
+    if (!(await st.getMetadata(`rooms/${code}/state`))) {
+      // A brand-new room: its creator chooses the colors.
+      state.owner = pid;
+      if (isPalette(body.palette)) state.palette = body.palette;
+      await saveState(code, state);
+    }
     return respond(req, await view(code, pid, state, me));
   }
   if (action === "leave") {
@@ -182,6 +190,14 @@ export default async (req: Request) => {
     case "restartCount":
       newRound({ ticket: "", num: 1 });
       break;
+    case "palette": {
+      if (!isPalette(body.palette)) return bad("Unknown color theme.");
+      const ownerHere = state.owner && state.owner !== pid && (await st.getMetadata(`rooms/${code}/p/${state.owner}`));
+      if (ownerHere) return bad("Only the person who created this room can change its colors.", 403);
+      state.owner = pid;
+      state.palette = body.palette;
+      break;
+    }
     case "clearHistory":
       state.history = [];
       break;
