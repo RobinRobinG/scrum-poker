@@ -9,7 +9,7 @@
   --line: #262830;
   --ink: #e8e8ee;
   --mute: #9a9cab;
-  --faint: #6b6e7d;
+  --faint: #828596; /* 4.6:1 or more on every surface, for the small labels that use it */
   --btn: #2a2d37;
   --ok: #6ee7a8;
   --bad: #ff7a85;
