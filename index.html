@@ -4,46 +4,51 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Scrum Poker</title>
-<meta name="description" content="Point tickets together: a live planning poker table for your team.">
+<meta name="description" content="Point tickets together: a live planning poker table for your team. Part of tinytools.">
+<meta name="theme-color" content="#0d0e12">
 <script>try{var p=localStorage.getItem('sp-palette');if(p&&p!=='felt')document.documentElement.dataset.palette=p}catch(e){}</script>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&family=Young+Serif&display=swap" rel="stylesheet">
 </head>
 <body>
-<header class="top">
-  <a class="brand" href="/"><span class="pip" aria-hidden="true"></span>Scrum Poker</a>
-  <span class="chip hide" id="roomChip"><span class="lbl">Room</span> <b id="roomName"></b></span>
-  <span class="chip" id="conn"><span class="dot" id="connDot"></span><span id="connText">Not in a room</span></span>
-  <div class="pal">
-    <button class="btn" id="palBtn" type="button" aria-haspopup="true" aria-expanded="false"><span class="sw" aria-hidden="true"></span><span id="palLabel">Colors</span></button>
-    <div class="palbox hide" id="palBox" role="radiogroup" aria-label="Color theme"></div>
+<header class="topbar">
+  <div class="bar-in">
+    <a class="wordmark" href="/" aria-label="Scrum Poker home"><span class="prompt" aria-hidden="true">&gt;_</span>scrum poker<span class="caret" aria-hidden="true"></span></a>
+    <span class="chip hide" id="roomChip"><span class="lbl">room</span> <b id="roomName"></b></span>
+    <span class="chip" id="conn"><span class="dot" id="connDot"></span><span id="connText">Not in a room</span></span>
+    <span class="grow"></span>
+    <div class="pal">
+      <button class="btn" id="palBtn" type="button" aria-haspopup="true" aria-expanded="false"><span class="sw" aria-hidden="true"></span><span id="palLabel">Colors</span></button>
+      <div class="palbox hide" id="palBox" role="radiogroup" aria-label="Color theme"></div>
+    </div>
+    <button class="btn hide" id="inviteBtn" type="button">Copy invite link</button>
+    <button class="btn hide" id="leaveBtn" type="button">Leave</button>
+    <a class="tt" href="https://tinytinytools.netlify.app" title="More tools at tinytools">tinytools <span aria-hidden="true">↗</span></a>
   </div>
-  <button class="btn hide" id="inviteBtn" type="button">Copy invite link</button>
-  <button class="btn hide" id="leaveBtn" type="button">Leave</button>
 </header>
 
-<section id="lobby" class="band">
-  <form class="lob" id="joinForm">
-    <h1>Point tickets together</h1>
-    <p>Pick a room code and share the link with your team. Everyone who opens it sits at the same table, and the room stays there for next sprint.</p>
+<section id="lobby" class="page">
+  <div class="title-row">
+    <h1 class="title"><span class="glyph-big" aria-hidden="true">♠</span><span class="typed" style="--n:22">Point tickets together</span></h1>
+    <p class="blurb">A live planning-poker table. Pick a room code and share the link: everyone who opens it sits at the same table, and the room stays there for next sprint.</p>
+  </div>
+  <form class="panel lob" id="joinForm">
     <label for="nameIn">Your name</label>
     <input id="nameIn" maxlength="24" autocomplete="nickname">
     <label for="codeIn">Room code</label>
-    <div class="row"><input id="codeIn" maxlength="40" autocapitalize="off" spellcheck="false"><button class="btn" type="button" id="newCode">New code</button></div>
+    <div class="row"><input id="codeIn" class="mono" maxlength="40" autocapitalize="off" spellcheck="false"><button class="btn" type="button" id="newCode">New code</button></div>
     <button class="btn pri go" type="submit">Join the table</button>
     <p class="fine" id="joinErr" role="alert"></p>
   </form>
 </section>
 
-<main id="game" class="hide">
-  <section id="table" class="band">
+<main id="game" class="page hide">
+  <section id="table" class="panel">
     <div class="wrap">
       <div class="tk">
         <span class="tnum" id="tnum">Ticket 1</span>
         <input id="ticket" maxlength="120" placeholder="Add a name (optional)" aria-label="Ticket name (optional)">
         <select id="deck" aria-label="Card deck"></select>
-        <button class="btn ghost" id="restartBtn" type="button">Restart count</button>
+        <button class="btn" id="restartBtn" type="button">Restart count</button>
       </div>
       <div class="seats" id="seats"></div>
       <p class="say" id="say"></p>
@@ -56,29 +61,30 @@
     </div>
   </section>
 
-  <section id="hand" class="band">
-    <div class="wrap">
-      <div class="hh"><h2 id="handTitle">Your hand</h2><label class="sp"><input type="checkbox" id="watching">Watch only (don't vote)</label></div>
-      <div class="cards" id="cards" role="group" aria-label="Estimate cards"></div>
-    </div>
+  <section id="hand" class="panel">
+    <div class="hh"><h2 id="handTitle">Your hand</h2><label class="sp"><input type="checkbox" id="watching">Watch only (don't vote)</label></div>
+    <div class="cards" id="cards" role="group" aria-label="Estimate cards"></div>
   </section>
 
-  <section class="band">
-    <div class="wrap low">
-      <div class="res">
-        <h2>Results</h2>
-        <div id="results"></div>
-      </div>
-      <div class="hist">
-        <h2>Pointed in this room</h2>
-        <ol id="hist"></ol>
-        <div class="tot"><span id="total" class="muted"></span>
-          <span class="tb"><button class="btn" id="copyHist" type="button">Copy list</button><button class="btn" id="clearHist" type="button">Clear</button></span>
-        </div>
+  <section class="split">
+    <div class="res pane">
+      <h2>Results</h2>
+      <div id="results"></div>
+    </div>
+    <div class="hist pane well">
+      <h2>Pointed in this room</h2>
+      <ol id="hist"></ol>
+      <div class="tot"><span id="total" class="muted"></span>
+        <span class="tb"><button class="btn sm" id="copyHist" type="button">Copy list</button><button class="btn sm" id="clearHist" type="button">Clear</button></span>
       </div>
     </div>
   </section>
 </main>
+
+<footer class="foot">
+  <span>scrum poker · part of <a href="https://tinytinytools.netlify.app">tinytools</a></span>
+  <span class="dim">Rooms keep names, votes and estimates for 30 days after their last use.</span>
+</footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script type="module" src="/src/main.ts"></script>
 </body>
