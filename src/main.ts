@@ -379,7 +379,8 @@ function renderResults(r: RoomView | null, deck: string[]) {
   const nums = votes.map((p) => cardNumber(p.card)).filter((x): x is number => x !== null);
   const idx = real.map((v) => deck.indexOf(v));
   const spread = idx.length ? Math.max(...idx) - Math.min(...idx) : 0;
-  if (estimate === null) estimate = top;
+  // Suggest the top card only if it is still in the deck (a vote from before a deck change may not be).
+  if (estimate === null && top !== null && deck.includes(top)) estimate = top;
   // Decks with words (T-shirt sizes, custom labels) have no average: show the most picked card.
   const tshirt = real.some((v) => cardNumber(v) === null);
   const avg = nums.length ? fmt(nums.reduce((a, b) => a + b, 0) / nums.length) : "–";
