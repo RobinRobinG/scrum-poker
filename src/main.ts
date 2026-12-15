@@ -1,3 +1,8 @@
+import "@fontsource/instrument-sans/400.css";
+import "@fontsource/instrument-sans/500.css";
+import "@fontsource/instrument-sans/600.css";
+import "@fontsource/jetbrains-mono/500.css";
+import "@fontsource/jetbrains-mono/600.css";
 import "./style.css";
 import { DECKS, PALETTES, cardNumber, ROOM_CODE, type DeckId, type RoomView } from "./decks";
 
@@ -184,7 +189,7 @@ function drawPalettes() {
   palBox.innerHTML =
     (code ? `<p class="palnote">${locked ? "The room's creator picks the colors for everyone." : "Colors apply to everyone in this room."}</p>` : "") +
     PALETTES.map((p) =>
-      `<button type="button" role="radio" aria-checked="${p.id === cur}" data-p="${p.id}" ${locked ? "disabled" : ""}><span class="big" style="background:${p.fa};--c:${p.acc}"></span>${esc(p.name)}</button>`).join("");
+      `<button type="button" role="radio" aria-checked="${p.id === cur}" data-p="${p.id}" ${locked ? "disabled" : ""}><span class="big" style="--c:${p.acc}"></span>${esc(p.name)}</button>`).join("");
 }
 function togglePal(open: boolean) {
   if (open) drawPalettes();

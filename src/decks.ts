@@ -14,14 +14,18 @@ export const isDeck = (d: unknown): d is DeckId => typeof d === "string" && d in
 export const cardNumber = (v: string): number | null =>
   v === "½" ? 0.5 : /^\d+$/.test(v) ? Number(v) : null;
 
+/**
+ * Room themes: an accent colour from the tinytools palette. The ids are stored
+ * with each room, so they keep their original names (felt, ocean, …).
+ */
 export const PALETTES = [
-  { id: "felt", name: "Classic felt", fa: "#1d5c46", acc: "#d62839" },
-  { id: "ocean", name: "Ocean", fa: "#0f5b70", acc: "#ff6b4a" },
-  { id: "midnight", name: "Midnight", fa: "#233061", acc: "#f2b705" },
-  { id: "plum", name: "Plum", fa: "#56285f", acc: "#ff9f1c" },
-  { id: "slate", name: "Slate", fa: "#363e4a", acc: "#3fc1e8" },
-  { id: "casino", name: "Casino red", fa: "#7d1628", acc: "#e8c25a" },
-  { id: "christmas", name: "Christmas", fa: "#0f3b2a", acc: "#c8102e" },
+  { id: "felt", name: "Mint", acc: "#6ee7a8" },
+  { id: "ocean", name: "Sky", acc: "#7cc4ff" },
+  { id: "midnight", name: "Violet", acc: "#b49cff" },
+  { id: "plum", name: "Pink", acc: "#ff8fc7" },
+  { id: "slate", name: "Amber", acc: "#ffb86b" },
+  { id: "casino", name: "Coral", acc: "#ff7a85" },
+  { id: "christmas", name: "Christmas", acc: "#ff5f6d" },
 ] as const;
 export type PaletteId = (typeof PALETTES)[number]["id"];
 export const isPalette = (p: unknown): p is PaletteId => PALETTES.some((x) => x.id === p);
