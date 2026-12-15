@@ -48,8 +48,19 @@
         <span class="tnum" id="tnum">Ticket 1</span>
         <input id="ticket" maxlength="120" placeholder="Add a name (optional)" aria-label="Ticket name (optional)">
         <select id="deck" aria-label="Card deck"></select>
+        <button class="btn hide" id="editCustom" type="button">Edit cards</button>
         <button class="btn" id="restartBtn" type="button">Restart count</button>
       </div>
+      <form class="custom hide" id="customBox">
+        <label for="customIn">Your cards</label>
+        <div class="row">
+          <input id="customIn" class="mono" maxlength="160" autocomplete="off" spellcheck="false" placeholder="1, 2, 3, 5, 8, 13, ?">
+          <button class="btn pri" type="submit">Use these cards</button>
+          <button class="btn" type="button" id="customCancel">Cancel</button>
+        </div>
+        <p class="hint">Separate cards with commas or spaces, in the order to show them. Up to 20 cards of 5 characters; add <b>?</b> or <b>☕</b> if you want them. Changing cards starts a new vote.</p>
+        <p class="fine" id="customErr" role="alert"></p>
+      </form>
       <div class="seats" id="seats"></div>
       <p class="say" id="say"></p>
       <div class="ctl">
