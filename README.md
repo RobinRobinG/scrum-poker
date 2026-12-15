@@ -15,7 +15,7 @@ A live planning-poker table for pointing tickets as a team. Open the site, pick 
 
 ## How it works
 
-- **Front end:** Vite + vanilla TypeScript (`index.html`, `src/`), styled like [tinytools](https://tinytinytools.netlify.app): the same dark editor look, with Instrument Sans and JetBrains Mono bundled through `@fontsource` (no external font requests).
+- **Front end:** Vite + vanilla TypeScript (`index.html`, `src/`), styled like [tinytools](https://usetinytools.dev): the same dark editor look, with Instrument Sans and JetBrains Mono bundled through `@fontsource` (no external font requests).
 - **Backend:** one Netlify Function, `netlify/functions/room.mts`, at `/api/room/:code`. `GET` polls the table and `POST` runs actions (join, vote, reveal, and so on).
 - **Storage:** Netlify Blobs, store `scrum-poker`, with strong consistency:
   - `rooms/<code>/state` holds the ticket, deck, round, reveal flag and history
