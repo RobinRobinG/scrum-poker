@@ -4,7 +4,7 @@ A live planning-poker table for pointing tickets as a team. Open the site, pick 
 
 ## Features
 
-- Shared ticket title, and a choice of deck: Fibonacci, modified Fibonacci, powers of 2 or T-shirt sizes
+- Shared ticket title, and a choice of deck: Fibonacci, powers of 2, T-shirt sizes, or a custom deck the room defines (up to 20 cards, e.g. `1, 2, 4, 8, ?`)
 - Private picks: nobody's card value leaves the server until someone presses **Reveal**
 - Cards flip over together, then show the average, the agreement, how the votes are spread (with names) and a hint when the spread is wide
 - **Vote again**, **Clear table**, and **Save and next ticket**, which records the agreed estimate

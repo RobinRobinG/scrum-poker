@@ -4,7 +4,7 @@ import "@fontsource/instrument-sans/600.css";
 import "@fontsource/jetbrains-mono/500.css";
 import "@fontsource/jetbrains-mono/600.css";
 import "./style.css";
-import { DECKS, PALETTES, cardNumber, ROOM_CODE, type DeckId, type RoomView } from "./decks";
+import { DECKS, PALETTES, cardNumber, parseCustomCards, ROOM_CODE, type DeckId, type RoomView } from "./decks";
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const esc = (s: unknown) =>
@@ -48,12 +48,20 @@ async function api(body: Record<string, unknown>) {
   return data as RoomView;
 }
 
-async function act(body: Record<string, unknown>) {
+/** Runs an action; resolves to an error message, or "" when it worked. */
+async function act(body: Record<string, unknown>, quiet = false): Promise<string> {
   try {
     const v = await api(body);
     if (code) { room = v; etag = ""; render(); }
-  } catch (e) { toast((e as Error).message); }
+    return "";
+  } catch (e) {
+    const msg = (e as Error).message;
+    if (!quiet) toast(msg);
+    return msg;
+  }
 }
+/** Long labels (custom cards, XXL) get a smaller face so they fit on a card. */
+const fit = (v: string | null | undefined) => (v && [...v].length > 3 ? " long" : "");
 
 async function poll() {
   clearTimeout(pollTimer);
@@ -209,7 +217,41 @@ document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !palBox.
 /* ---------------- table controls ---------------- */
 const deckSel = $<HTMLSelectElement>("deck");
 deckSel.innerHTML = Object.entries(DECKS).map(([k, d]) => `<option value="${k}">${esc(d.label)}</option>`).join("");
-deckSel.onchange = () => { store.set("sp-deck", deckSel.value); act({ action: "deck", deck: deckSel.value as DeckId }); };
+/* Custom cards: choosing "Custom…" opens an editor; the room switches only when the list is saved. */
+const customBox = $<HTMLFormElement>("customBox");
+const customIn = $<HTMLInputElement>("customIn");
+let editingCustom = false;
+function openCustom() {
+  editingCustom = true;
+  const current = room?.custom.length ? room.custom : (store.get("sp-custom") || "1, 2, 3, 5, 8, 13, ?").split(/[,\s]+/);
+  customIn.value = current.join(", ");
+  $("customErr").textContent = "";
+  customBox.classList.remove("hide");
+  customIn.focus();
+  customIn.select();
+}
+function closeCustom() {
+  editingCustom = false;
+  customBox.classList.add("hide");
+  render();
+}
+deckSel.onchange = () => {
+  if (deckSel.value === "custom") { openCustom(); return; }
+  if (editingCustom) closeCustom();
+  store.set("sp-deck", deckSel.value);
+  act({ action: "deck", deck: deckSel.value as DeckId });
+};
+$("editCustom").onclick = openCustom;
+$("customCancel").onclick = closeCustom;
+customBox.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const parsed = parseCustomCards(customIn.value);
+  if (!parsed.ok) { $("customErr").textContent = parsed.error; return; }
+  store.set("sp-custom", parsed.cards.join(", "));
+  const err = await act({ action: "deck", deck: "custom", cards: parsed.cards }, true);
+  if (err) { $("customErr").textContent = err; return; }
+  closeCustom();
+});
 
 let tkTimer = 0;
 let tkPending = false; // a typed name not yet sent: don't overwrite it
@@ -259,10 +301,15 @@ $("clearHist").onclick = () => {
 function render() {
   if (!code) return;
   const r = room;
-  const deck = DECKS[r?.deck ?? "fib"].cards;
+  const deck = r?.cards ?? DECKS.fib.cards;
   const ticket = $<HTMLInputElement>("ticket");
   if (r && !tkPending && (document.activeElement !== ticket || ticket.value === "")) ticket.value = r.ticket;
-  if (r) { deckSel.value = r.deck; applyPalette(r.palette); }
+  if (r) {
+    // While the custom editor is open, keep "Custom…" selected until it is saved or cancelled.
+    deckSel.value = editingCustom ? "custom" : r.deck;
+    applyPalette(r.palette);
+  }
+  $("editCustom").classList.toggle("hide", r?.deck !== "custom" || editingCustom);
   if (r && !palBox.classList.contains("hide")) drawPalettes();
   $("tnum").textContent = `Ticket ${r?.num ?? 1}`;
   $<HTMLButtonElement>("restartBtn").disabled = !r || r.num <= 1;
@@ -279,7 +326,7 @@ function render() {
       ? voters.map((p) => {
           const up = revealed && p.card !== null;
           const state = revealed ? (p.card !== null ? "" : "no vote") : p.voted ? "ready" : "thinking…";
-          return `<div class="seat"><div class="pc${up ? " up" : ""}${!p.voted ? " empty" : ""}"><i class="bk"></i><i class="fr">${esc(p.card ?? "")}</i></div><div class="nm">${esc(p.name)}${p.me ? " (you)" : ""}</div><div class="st">${state}</div></div>`;
+          return `<div class="seat"><div class="pc${up ? " up" : ""}${!p.voted ? " empty" : ""}"><i class="bk"></i><i class="fr${fit(p.card)}">${esc(p.card ?? "")}</i></div><div class="nm">${esc(p.name)}${p.me ? " (you)" : ""}</div><div class="st">${state}</div></div>`;
         }).join("")
       : '<p class="say">Everyone here is watching. Untick "Watch only" to take a seat.</p>';
 
@@ -300,7 +347,7 @@ function render() {
   $("cards").innerHTML = deck.map((v) => {
     const on = you?.vote === v;
     const label = v === "☕" ? "Need a break" : v === "?" ? "Not sure" : `Estimate ${v}`;
-    return `<button type="button" class="cd${on ? " on" : ""}" data-v="${esc(v)}" aria-pressed="${on}" aria-label="${esc(label)}" ${watching || revealed || !r ? "disabled" : ""}>${esc(v)}</button>`;
+    return `<button type="button" class="cd${on ? " on" : ""}${fit(v)}" data-v="${esc(v)}" aria-pressed="${on}" aria-label="${esc(label)}" ${watching || revealed || !r ? "disabled" : ""}>${esc(v)}</button>`;
   }).join("");
 
   renderResults(r, deck);
@@ -332,8 +379,10 @@ function renderResults(r: RoomView | null, deck: string[]) {
   const nums = votes.map((p) => cardNumber(p.card)).filter((x): x is number => x !== null);
   const idx = real.map((v) => deck.indexOf(v));
   const spread = idx.length ? Math.max(...idx) - Math.min(...idx) : 0;
-  if (estimate === null) estimate = top;
-  const tshirt = r.deck === "tshirt";
+  // Suggest the top card only if it is still in the deck (a vote from before a deck change may not be).
+  if (estimate === null && top !== null && deck.includes(top)) estimate = top;
+  // Decks with words (T-shirt sizes, custom labels) have no average: show the most picked card.
+  const tshirt = real.some((v) => cardNumber(v) === null);
   const avg = nums.length ? fmt(nums.reduce((a, b) => a + b, 0) / nums.length) : "–";
   const agree = votes.length && top ? Math.round((topN / votes.length) * 100) + "%" : "–";
   const max = Math.max(1, ...[...counts.values()].map((a) => a.length));
